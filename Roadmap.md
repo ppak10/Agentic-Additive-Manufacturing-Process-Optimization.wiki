@@ -51,4 +51,4 @@ prerequisites overlap the harness-robustness items below.
 - Live stamping of `inova_session_id` at print start (small .NET addition to the [[Inova API Plugin]]); until then, new builds need a matcher propose/review pass.
 - Domain-adapted open-source model risk: post-training must preserve tool-calling — include agentic traces in the corpus; if JSON tool calls are weak, fall back to code-action style; match the vLLM tool-call parser to the base model's chat template.
 - `.imported` spool files accumulate on the NVMe until cleaned manually.
-- Legacy May-era Python MCP at the repo root — fold in or retire.
+- ~~Legacy May-era Python MCP at the repo root~~ — RETIRED 2026-07-15 (agentic_sls/{mcp,inova}, root skills/ + agents/, .claude-plugin/plugin.json, and the gitignored builds/ monitoring dir all removed; agentic_sls/ now holds only the data pipeline).
