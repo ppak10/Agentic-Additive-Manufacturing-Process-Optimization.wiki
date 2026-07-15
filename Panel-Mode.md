@@ -62,17 +62,72 @@ Toggles: each panel has an `enabled_harnesses` set — disable two or three to
 save tokens; a panel of one degrades to today's single-chat behavior. Panel
 mode is opt-in per conversation (4× token cost).
 
-## Data model (sketch)
+## Data model (settled 2026-07-15)
 
-- Canonical conversation: an `agent_conversations` row (`role='panel'`);
-  its `agent_messages` hold user turns + selected answers only.
-- Candidate responses: one `agent_sessions` row each (`role='panel:candidate'`,
-  existing columns cover harness/model/tokens/latency/transcript), linked to
-  the panel conversation + turn.
-- `agent_selections`: panel conversation id, turn, candidate session ids,
-  chosen session id (null for none), outcome (`chosen|tie|none`), shown
-  order, optional reason string, decided_at. Designed so Bradley-Terry fits
-  directly from this table.
+Principle: **a candidate response is just a normal conversation** — a
+one-turn `agent_conversations` row linked to its parent panel. Everything
+that already exists (message normalization, `agent_sessions` per-turn stats,
+transcript archival, the exporter and its credential gate) then covers panel
+data with no special cases. One new table carries the preference labels.
+
+Schema changes:
+
+```sql
+-- Parent link (generic — also future-proof for watchdog-spawned sessions)
+ALTER TABLE agent_conversations
+  ADD COLUMN parent_id   BIGINT REFERENCES agent_conversations(id),
+  ADD COLUMN parent_turn INT;
+
+-- Preference labels, one row per panel turn
+CREATE TABLE agent_selections (
+  id              BIGSERIAL PRIMARY KEY,
+  conversation_id BIGINT NOT NULL REFERENCES agent_conversations(id), -- panel
+  turn            INT NOT NULL,
+  outcome         TEXT NOT NULL,      -- chosen | tie | none
+  chosen_id       BIGINT REFERENCES agent_conversations(id), -- candidate
+  candidate_ids   BIGINT[] NOT NULL,  -- all candidates this turn
+  shown_order     JSONB NOT NULL,     -- slot (A–D) → candidate id
+  reason          TEXT,               -- evaluator rubric note
+  decided_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (conversation_id, turn)
+);
+```
+
+Row roles:
+
+| Row | Table | Notes |
+|---|---|---|
+| Panel (canonical) | `agent_conversations`, `role='panel'`, `harness='panel'` | its `agent_messages` = user turns + **selected** answers only; provenance lives in `agent_selections`, not duplicated in messages |
+| Candidate | `agent_conversations`, `role='panel:candidate'`, `parent_id`→panel, `parent_turn`=N | one turn; harness/model/preset as today; full normalized messages incl. tool calls |
+| Candidate stats | `agent_sessions` (`role='panel:candidate'`) | tokens, tool calls, latency, exit code — unchanged columns |
+| Selection | `agent_selections` | Bradley-Terry fits directly from this table |
+
+Raw transcripts: each candidate archives as its own dir in the dataset repo,
+`source/sessions/<stamp>-panel<PID>-turn<N>-<harness>/`. The canonical
+transcript is DB-derived (no CLI run of its own).
+
+## Dataset integration (Inova-Mk1-Conversations)
+
+`conversations.jsonl` keeps its one-row-per-conversation schema — panels and
+candidates appear as ordinary rows with two new nullable fields
+(`parent_id`, `parent_turn`) and the new roles. Candidate rows are directly
+comparable across harness/model exactly like every other row, which is the
+dataset's stated purpose.
+
+New sibling export + HF config: `data/selections.jsonl` —
+
+```
+{id, conversation_id, turn, outcome, chosen_id, reason, decided_at,
+ shown_order,
+ candidates: [{conversation_id, harness, model, slot,
+               tokens_in, tokens_out, tool_calls, latency_ms}]}
+```
+
+(`candidates` is denormalized at export time by joining
+`agent_conversations` + `agent_sessions` so the arena analysis needs only
+this one file.) `sls-export-conversations` gains the second query + output;
+the credential-leak gate applies to both files. Dataset README gains the
+`selections` config and the `panel` / `panel:candidate` roles.
 
 ## Prerequisites (from the harness review, 2026-07-15)
 
