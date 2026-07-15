@@ -36,13 +36,13 @@ At build-open, `builds.params` stores the **full** raw firmware status payloads 
 ## Table groups
 
 - **Recording:** `builds` (⊕ `inova_session_id`), `telemetry`, `position_hf`, `frames`, `events`, `plotter_commands`
-- **Reference (synced copies):** `inova_jobs`, `inova_print_profiles`, `inova_print_sessions`, `astm_specimens` — fix data at the origin repo, re-run `uv run scripts/sync_reference.py`
+- **Reference (synced copies):** `inova_jobs`, `inova_print_profiles`, `inova_print_sessions`, `astm_specimens` — fix data at the origin repo, re-run `uv run sls-sync-reference`
 - **Derived:** `build_summaries`, `build_registry` (the linkage view)
 - **Agent:** `agent_conversations` → `agent_sessions` → `agent_messages`, `agent_actions`
 
 ## Registry linkage
 
-The recorder mints integer `build_id`s; the firmware mints PrintSession UUIDs. `scripts/match_build_sessions.py` maps them by timestamp-interval alignment with hand review in `data/exports/build_to_inova_session.csv` (46/46 mapped). One firmware PrintSession can span multiple recorder builds (restarts/false starts). Live stamping of the session UUID at print start is the one remaining gap — until the plugin exposes it, each new build needs a matcher propose/review pass.
+The recorder mints integer `build_id`s; the firmware mints PrintSession UUIDs. `sls-match-build-sessions` maps them by timestamp-interval alignment with hand review in `data/exports/build_to_inova_session.csv` (46/46 mapped). One firmware PrintSession can span multiple recorder builds (restarts/false starts). Live stamping of the session UUID at print start is the one remaining gap — until the plugin exposes it, each new build needs a matcher propose/review pass.
 
 ## History note
 

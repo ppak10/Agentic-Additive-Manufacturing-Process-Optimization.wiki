@@ -20,10 +20,10 @@ The recorder lifecycle self-heals: startup orphan reconciliation, spool recovery
 
 ## Post-print refresh sequence
 
-1. `uv run scripts/export.py` — refresh `data/exports/`
-2. `uv run scripts/summarize_builds.py` — rebuild `build_summaries`
-3. New PrintSessions? rsync `ppak@inova:/home/ppak/SLS4All/PrintSessions/` into SLS4All-Backup + the Database repo, then `uv run scripts/sync_reference.py`
-4. New builds need a `scripts/match_build_sessions.py` propose/review pass (live session stamping not yet built — see [[Architecture]])
+1. `uv run sls-export` — refresh `data/exports/`
+2. `uv run sls-summarize-builds` — rebuild `build_summaries`
+3. New PrintSessions? rsync `ppak@inova:/home/ppak/SLS4All/PrintSessions/` into SLS4All-Backup + the Database repo, then `uv run sls-sync-reference`
+4. New builds need a `sls-match-build-sessions` propose/review pass (live session stamping not yet built — see [[Architecture]])
 
 ## Tests
 
@@ -46,6 +46,6 @@ See [[Inova API Plugin]] for the build.sh → install.sh → reboot loop. Destru
 - **Old-era telemetry** (pre-2026-07-13-restore) lives only in `data/exports/telemetry/*.parquet` — summarize from parquet, never `--source postgres` for big builds.
 - **Profile names can lie** (a "20mJ/mm" profile containing 15) — read the JSON field.
 - **Sandboxed shells can't see listening ports** — `ss`/`curl` under the sandbox falsely report healthy services as down; verify health with an unsandboxed curl.
-- **Wedged watchers** (historical, from the pre-systemd `tsx watch` era): an orphaned process holding a port while a childless watcher ignores file edits. Diagnose with `ss -tlnp` and compare the owning PID against `ps`. The systemd migration removed the day-to-day exposure; `scripts/run-recorder.sh` remains for dev only (flock-guarded).
+- **Wedged watchers** (historical, from the pre-systemd `tsx watch` era): an orphaned process holding a port while a childless watcher ignores file edits. Diagnose with `ss -tlnp` and compare the owning PID against `ps`. The systemd migration removed the day-to-day exposure; `server/scripts/run-recorder.sh` remains for dev only (flock-guarded).
 - **Worktree development during prints**: for non-trivial recorder changes while recording, build in a git worktree and merge at a safe moment (worktrees need node_modules + submodule symlinks).
 - **Storage tiering exists for a reason**: Postgres lives on an SMR HDD that cannot absorb 10 Hz inserts — see [[Data Plane]] before "simplifying" the spool away.

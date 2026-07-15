@@ -19,14 +19,14 @@ The publication layer: four HuggingFace dataset repos, all git submodules under 
 
 HF repos consume flat-file exports from the main repo's `data/exports/` (JSONL + parquet + sidecar CSVs) **via relative paths** — never the live Postgres. Why: dataset ETL needs clean, container-free, idempotent inputs; hitting the live DB fails when it's down and competes with the live writer.
 
-- Producer: `uv run scripts/export.py`. Idempotency contract: existing parquet preserved unless `--force`; **sidecar CSVs (`build_to_inova_session.csv`, `sensors.csv`) preserve hand-filled values across re-runs**.
-- Conversations exporter: `scripts/export_conversations.py`.
+- Producer: `uv run sls-export`. Idempotency contract: existing parquet preserved unless `--force`; **sidecar CSVs (`build_to_inova_session.csv`, `sensors.csv`) preserve hand-filled values across re-runs**.
+- Conversations exporter: `uv run sls-export-conversations`.
 - Sidecar CSVs are the pattern for any mapping that needs human authoring — checked in, authoritative. Don't add recorder-DB columns just to serve a downstream HF consumer; push the mapping into `data/exports/`.
 - Path conventions: Telemetry's and Conversations' `scripts/_lib.py` climb two parents to the repo root; ASTM finds Database as a sibling inside `datasets/`.
 
 ## Reference data flows the other way too
 
-Postgres holds synced **copies** of the Database and ASTM repos' data (`inova_jobs`, `inova_print_profiles`, `inova_print_sessions`, `astm_specimens`). Corrections happen at the origin repo, then `uv run scripts/sync_reference.py` re-syncs. Never fix reference data in Postgres directly.
+Postgres holds synced **copies** of the Database and ASTM repos' data (`inova_jobs`, `inova_print_profiles`, `inova_print_sessions`, `astm_specimens`). Corrections happen at the origin repo, then `uv run sls-sync-reference` re-syncs. Never fix reference data in Postgres directly.
 
 ## Measured signal so far
 

@@ -10,7 +10,7 @@ data. Status: **phases 1–3 deployed and verified (2026-07-13)**; phase 4
   against one database. Data *originates* in three places (the recorder,
   the printer firmware, the test lab) but is *queried* in one. Reference
   tables are synced copies — corrections happen at the origin repos and
-  re-sync (`scripts/sync_reference.py`).
+  re-sync (`sls-sync-reference`).
 - **Structured query tools, not embedding RAG.** The corpus is dozens of
   highly structured records (builds, profiles, specimens), not thousands
   of documents. Filterable tools whose schemas teach the agent what exists
@@ -115,7 +115,7 @@ has never captured data — investigate before the vision phase depends on it.
 The recorder mints integer `build_id`s; the firmware mints PrintSession
 UUIDs (carrying `JobId`/`ProfileId`); the lab keys specimens by batch with
 job/profile FKs. Bridge: `builds.inova_session_id`, mapped 46/46 via
-`scripts/match_build_sessions.py` (timestamp-interval matching, hand-review
+`sls-match-build-sessions` (timestamp-interval matching, hand-review
 in `data/exports/build_to_inova_session.csv`, `--apply` to Postgres).
 Facts learned: one firmware session can span multiple recorder builds
 (restarts/false starts); exact start/end alignment beats overlap scoring.
