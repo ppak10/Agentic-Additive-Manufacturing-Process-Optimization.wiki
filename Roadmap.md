@@ -35,7 +35,7 @@ Architecture A first: a cheap multimodal model scores each recoat by rubric — 
 ## Phase 5 — later
 
 - pgvector embeddings (`events.embedding`, `frames.embedding` columns already exist, unwritten) for frame similarity and free-text search.
-- Vision watchdog with per-object exclusion via `plotter_commands` geometry — ⚠️ that stream has **never captured data**; investigate before this phase depends on it.
+- Vision watchdog with per-object exclusion. ⚠️ `plotter_commands` root cause found 2026-07-15: the slicer constructs its own private `ICodePlotter` inside `SLS4All.Compact.Printing.dll` (bypassing the intercepted DI singleton), and the intended feeder `LoggingMovementClient` has been disabled since 2026-06-29 (boot-hang DI cycle via `McuPrinterClient`). Fix = lazy-resolve the cycle and re-enable at a maintenance window — unlocks command capture + real galvo XY + laser state. Alternatively, per-object exclusion can use `GetMarkedObjects()`/`CreateMarkedObjectMask()` + `/plotter/objects` masks and skip the stream entirely.
 
 ## Panel mode (harness arena)
 

@@ -29,7 +29,7 @@ Low-rate writes (`builds`, `events`, health events) still go to Postgres live. `
 | bedmatrix | plugin WS thermal matrix | JSON frame files + `frames` rows | 1 Hz (native 6 Hz; storage-conservative) |
 | camera/thermal/galvo | firmware `:80` image endpoints | `data/frames/` + `frames` rows | 5/2/5 Hz |
 | job detector | firmware `:80` status endpoints | `builds` + `events` | 500 ms |
-| plotter_commands | plugin | `plotter_commands` | ⚠️ has **never** captured data — investigate before phase 5 depends on it |
+| plotter_commands | plugin | `plotter_commands` | ⚠️ empty by root cause (found 2026-07-15): the firmware's slicer bypasses the DI `ImageCodePlotter` singleton, and the intended feeder `LoggingMovementClient` is disabled over a boot-hang DI cycle — see [[Roadmap]] |
 
 At build-open, `builds.params` stores the **full** raw firmware status payloads — the LLM picks fields later; don't over-curate at write time.
 
