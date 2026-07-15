@@ -106,7 +106,8 @@ chance to dedup the identical byte runs server-side.
 
 ## Migration order
 
-1. Decide frames repo + packing (open decisions above).
+1. ~~Decide frames repo + packing~~ — settled: Telemetry repo, chunked
+   store-mode zips + embedded-image parquet (see "Frames flow").
 2. Build the delivery step; run it for build 47 onward.
 3. Verify one full cycle (print → spool → import → deliver → process →
    commit → push), then retire `data/exports/` and re-point consumers.
