@@ -4,6 +4,7 @@
 - [[Architecture]]
 - [[Roadmap]]
 - [[Panel Mode]]
+- [[Source Based Dataset Layout]]
 
 **Systems**
 - [[Data Plane]]

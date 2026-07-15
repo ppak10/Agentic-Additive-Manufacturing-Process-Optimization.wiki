@@ -2,6 +2,8 @@
 
 The publication layer: four HuggingFace dataset repos, all git submodules under `datasets/` in the main repo. They are **downstream** of Postgres (or their own lab/firmware sources) — never the agent's query surface.
 
+> ⚠️ Direction agreed 2026-07-15: the `data/exports/` staging layer is being retired in favor of writing generated data directly into each dataset's `source/` tree — see [[Source Based Dataset Layout]]. Effective from build 47; everything below describes the current (pre-migration) contract.
+
 | Dataset | Contents |
 |---|---|
 | `Inova-Mk1-Telemetry` | Raw per-build telemetry parquet (**566 GB**) |
