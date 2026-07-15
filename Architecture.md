@@ -102,13 +102,14 @@ parquet.
    vision watchdog ◌ (phase 5) ──▶ events         │                          │
    (camera+thermal+position →          PLAYBOOK distillation ◌ ──▶ injected context
     per-object exclusion via           (human-gated — a wrong lesson poisons
-    plotter_commands geometry*)         every future session)
+    plotter objects geometry*)          every future session)
 ```
 
 ✓ deployed · ◌ not yet built. Build order: reflector → watchdog loop
 (periodic observe-and-recommend; recommendations into `events`, human ack
-in the GUI panel) → playbook → GP surrogate. *The plotter_commands stream
-has never captured data — investigate before the vision phase depends on it.
+in the GUI panel) → playbook → GP surrogate. *Per-object geometry comes from the
+plugin's `/plotter/objects` masks (the command-capture pipeline was removed
+2026-07-15 after root-causing; see [[Roadmap]]).
 
 ## Identity & linkage (the registry) — deployed, one gap
 

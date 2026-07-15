@@ -29,13 +29,12 @@ Low-rate writes (`builds`, `events`, health events) still go to Postgres live. `
 | bedmatrix | plugin WS thermal matrix | JSON frame files + `frames` rows | 1 Hz (native 6 Hz; storage-conservative) |
 | camera/thermal/galvo | firmware `:80` image endpoints | `data/frames/` + `frames` rows | 5/2/5 Hz |
 | job detector | firmware `:80` status endpoints | `builds` + `events` | 500 ms |
-| plotter_commands | plugin | `plotter_commands` | ⚠️ empty by root cause (found 2026-07-15): the firmware's slicer bypasses the DI `ImageCodePlotter` singleton, and the intended feeder `LoggingMovementClient` is disabled over a boot-hang DI cycle — see [[Roadmap]] |
 
 At build-open, `builds.params` stores the **full** raw firmware status payloads — the LLM picks fields later; don't over-curate at write time.
 
 ## Table groups
 
-- **Recording:** `builds` (⊕ `inova_session_id`), `telemetry`, `position_hf`, `frames`, `events`, `plotter_commands`
+- **Recording:** `builds` (⊕ `inova_session_id`), `telemetry`, `position_hf`, `frames`, `events`. (`plotter_commands` was dropped 2026-07-15 — it never received data; root cause and resurrect path in [[Roadmap]] phase 5.)
 - **Reference (synced copies):** `inova_jobs`, `inova_print_profiles`, `inova_print_sessions`, `astm_specimens` — fix data at the origin repo, re-run `uv run sls-sync-reference`
 - **Derived:** `build_summaries`, `build_registry` (the linkage view)
 - **Agent:** `agent_conversations` → `agent_sessions` → `agent_messages`, `agent_actions`
