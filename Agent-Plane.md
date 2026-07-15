@@ -23,7 +23,7 @@ TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 14 tools in two groups; fu
 | `astm_query` | D638 tensile / D790 flex results by batch/profile/material/specimen |
 | `telemetry_summary` | Thermal tracking error, recoat timeline, laser duty for one build |
 | `db_query` | Single read-only SELECT escape hatch |
-| `reference_list/get` | Curated corpus in the `Inova-Mk1-Knowledge` dataset submodule (`source/`): TDS values, Fuse 1 ↔ Inova translation, profile conventions — the submodule pin records which corpus version agents saw |
+| `reference_list/get` | Curated corpus in the `SLS-Knowledge` dataset submodule (`source/`): TDS values, Fuse 1 ↔ Inova translation, profile conventions — the submodule pin records which corpus version agents saw |
 
 Every `*_set` call is logged server-side to `agent_actions` at the MCP choke point — this is how interventions become queryable evidence (and how reflections avoid trusting agent self-reports). It is expected behavior, not something to bypass.
 
