@@ -14,7 +14,7 @@ The publication layer: five HuggingFace dataset repos, all git submodules under 
 
 ## Submodule guards — important
 
-- All four have `update = none` in `.gitmodules` so a blanket `--recurse-submodules` skips them (Telemetry alone is 566 GB). **Never remove that guard**; init submodules explicitly.
+- The four data-heavy repos have `update = none` in `.gitmodules` so a blanket `--recurse-submodules` skips them (Telemetry alone is 566 GB). **Never remove that guard**; init them explicitly. **Knowledge is the deliberate exception** — no `update = none`, it must always be initialized because the `reference_*` tools serve from it at runtime.
 - The `git@hf.co:` remotes need the HuggingFace SSH key.
 - Conversations' HF remote slug is `Inova-Mk1-Coversations` (typo) — **intentional and baked in**; redirects work; don't fix it.
 
