@@ -48,7 +48,7 @@ data. Status: **phases 1–3 deployed and verified (2026-07-13)**; phase 4
    D638/D790 ── extract+sync ──▶     DERIVED                              agent broker & runner
                                        build_summaries (per-build           (Inova-Mk1-{Database,ASTM}
   Curated docs (TDS, Fuse1↔Inova       telemetry features)                   publish from their own
-  translation) ─▶ knowledge/           agent_conversations / _sessions /     source/ trees)
+  translation) ─▶ Knowledge dataset    agent_conversations / _sessions /     source/ trees)
                                        _messages · agent_actions
 ```
 
@@ -67,7 +67,7 @@ parquet.
    Antigravity ──┘                │ KNOWLEDGE data_* (builds_list,   ├──▶ Postgres (forced
         ▲                         │   build_get, astm_query,         │     read-only pool)
         │ headless                │   telemetry_summary, db_query) · │
-   harness/run.ts (one-shots)     │   reference_* (knowledge/ docs)  │
+   harness/run.ts (one-shots)     │   reference_* (Knowledge ds)  │
    harness/server.ts (:3100) ──── │ every *_set call ──▶ agent_actions
         ▲ SSE turns, resume,      └──────────────────────────────────┘
         │ analyst/operator presets

@@ -1,6 +1,6 @@
 # Datasets
 
-The publication layer: four HuggingFace dataset repos, all git submodules under `datasets/` in the main repo. They are **downstream** of Postgres (or their own lab/firmware sources) — never the agent's query surface.
+The publication layer: five HuggingFace dataset repos, all git submodules under `datasets/` in the main repo. They are **downstream** of Postgres (or their own lab/firmware sources) — never the agent's query surface.
 
 > ⚠️ Direction agreed 2026-07-15: the `data/exports/` staging layer is being retired in favor of writing generated data directly into each dataset's `source/` tree — see [[Source Based Dataset Layout]]. Effective from build 47; everything below describes the current (pre-migration) contract.
 
@@ -9,6 +9,7 @@ The publication layer: four HuggingFace dataset repos, all git submodules under 
 | `Inova-Mk1-Telemetry` | Raw per-build telemetry parquet (**566 GB**) |
 | `Inova-Mk1-Database` | Firmware jobs, print profiles, PrintSessions |
 | `Inova-Mk1-ASTM` | D638 tensile / D790 flex specimen results (108 SLS specimens, all with job FKs) |
+| `Inova-Mk1-Knowledge` | The agent-facing reference corpus served by `reference_*` (`source/*.md` + `data/knowledge.jsonl`); unlike the big datasets it must ALWAYS be initialized — the MCP tools read it at runtime. Phase-4 playbook will live here. |
 | `Inova-Mk1-Conversations` | Agent transcripts — raw session files are written **directly** into its `source/sessions/` by the harness store (it *is* the archive; commit it often) |
 
 ## Submodule guards — important
