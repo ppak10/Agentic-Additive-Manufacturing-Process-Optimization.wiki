@@ -3,6 +3,7 @@
 **Design**
 - [[Architecture]]
 - [[Roadmap]]
+- [[Panel Mode]]
 
 **Systems**
 - [[Data Plane]]

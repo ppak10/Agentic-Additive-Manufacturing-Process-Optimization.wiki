@@ -37,6 +37,14 @@ Architecture A first: a cheap multimodal model scores each recoat by rubric — 
 - pgvector embeddings (`events.embedding`, `frames.embedding` columns already exist, unwritten) for frame similarity and free-text search.
 - Vision watchdog with per-object exclusion via `plotter_commands` geometry — ⚠️ that stream has **never captured data**; investigate before this phase depends on it.
 
+## Panel mode (harness arena)
+
+Designed 2026-07-15 — see [[Panel Mode]]: all enabled harnesses answer the
+same prompt in parallel from a broker-owned canonical transcript; the user
+selects one blinded response, producing paired preference data
+(Bradley-Terry) for the harness comparison. Analyst/propose-only; its
+prerequisites overlap the harness-robustness items below.
+
 ## Known open items
 
 - Live stamping of `inova_session_id` at print start (small .NET addition to the [[Inova API Plugin]]); until then, new builds need a matcher propose/review pass.
