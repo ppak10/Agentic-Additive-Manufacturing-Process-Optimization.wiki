@@ -36,10 +36,13 @@ Runs after the spool import completes, per build:
    `Inova-Mk1-Telemetry/source/spool/<build>/`. Replaces the current
    ".imported files accumulate on the NVMe until cleaned manually" TODO —
    delivery IS the cleanup.
-2. **Frames** — packed (per-build tar/webdataset, NOT loose JPEGs — HF and
-   git degrade past ~100k files) into the frames home (see open decision),
-   `frames.path` rows updated, Replay serves from the new location.
-   `data/frames/` becomes a transient buffer, not a permanent home.
+2. **Frames** (settled 2026-07-15 — see "Frames flow" below) — store-mode
+   zips of ≤10k frames per chunk into
+   `Inova-Mk1-Telemetry/source/frames/<build>/<kind>/chunk-NNNN.zip`, plus
+   ML-ready parquet with EMBEDDED image bytes in the dataset's `data/`
+   (~1 GB shards, HF `load_dataset`-streamable). `frames.path` rows updated
+   to `chunk-NNNN.zip::<member>`; Replay serves via ranged reads (zip
+   central directory). The live buffer is transient, not a permanent home.
 3. **Recorder metadata** — builds/events export retargeted from
    `data/exports/` into `Inova-Mk1-Telemetry/source/recorder/`.
 4. **Processing** — the dataset repo's own scripts turn `source/` into
@@ -64,20 +67,42 @@ hand-authored cross-repo linkage, authoritative there).
 - `data/` end state: `postgres/` + transient buffers only; `exports/`
   retired after migration.
 
+## Frames flow (settled 2026-07-15)
+
+Measured reality that shaped this: builds produce **~1M loose frame files
+each** (chamber streams at native ~20 fps; build 44 = 1,247,262 files /
+38 GB; build 40 = 58 GB). Loose files are non-negotiable-impossible on HF
+(millions of files) and a single zip per build exceeds HF's **hard 50 GB
+per-file limit** (build 40). Hence chunking.
+
+```
+PRINT      frames → NVMe buffer (fast IO; ~90 GB headroom is fine —
+           builds are capped ≲12 h and the buffer is cleared before the
+           next print; free-space check at print start, HDD fallback)
+POST-PRINT 1. verify frame count vs spool metadata
+           2. store-mode zip per kind, ≤10k frames per chunk, written
+              directly into source/frames/<build>/<kind>/ (no middle copy)
+           3. embedded-image parquet shards (~1 GB) → dataset data/
+              (frame bytes IN the parquet — the ML serving form;
+              `load_dataset` streams it without touching the zips)
+           4. index parquet (ts, kind, archive, member, size) +
+              frames.path rows updated in Postgres
+           5. verify archives (member counts + spot hashes) →
+              commit + push to HF
+           6. push confirmed → delete NVMe originals
+```
+
+Deliberate duplication: frame bytes live twice on HF (source zips =
+archival originals; data parquet = ML-ready). Keep zips store-mode and the
+parquet image column uncompressed so Xet's content-defined chunking has a
+chance to dedup the identical byte runs server-side.
+
 ## Open decisions
 
-1. **Frames repo**: pack into `Inova-Mk1-Telemetry/source/frames/` (one
-   repo, but pushes it toward TB scale) vs a new `Inova-Mk1-Frames` dataset
-   (keeps Telemetry lean; one more submodule). Check HF storage guidance
-   (~300 GB+ public repos are "contact us" territory) before choosing.
-2. **Packing format**: tar-per-build vs webdataset vs parquet-with-binary.
-   Decide alongside #1; previews convention (zero-padded build dirs) should
-   carry over.
-3. **Old-era backfill**: builds 1–46 frames (408 GB) and the old-era
-   telemetry parquet in `data/exports/telemetry/` should eventually move
-   into `source/` too (they are single-copy archives) — as a scheduled bulk
-   upload, separate from the per-build flow. `sls-summarize-builds`
-   re-points to the new locations when that happens.
+1. **Old-era backfill**: builds 1–46 frames (408 GB, single-copy!) and the
+   old-era telemetry parquet in `data/exports/telemetry/` move into
+   `source/` as a scheduled bulk job, separate from the per-build flow.
+   `sls-summarize-builds` re-points when that happens.
 
 ## Migration order
 
