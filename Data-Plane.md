@@ -4,7 +4,7 @@ The recorder stack: how print data gets from the printer into Postgres, and why 
 
 ## Components
 
-- **`server/`** — Node + Fastify recorder on `:3000` (ESM, strict TypeScript). Subscribes to the [[Inova API Plugin]]'s `/state/stream` WebSocket, polls the firmware's port-80 endpoints for camera/thermal/galvo images and rich status, and detects build start/end from the firmware heartbeats (500 ms cadence).
+- **`services/recorder/`** — Node + Fastify recorder on `:3000` (ESM, strict TypeScript). Subscribes to the [[Inova API Plugin]]'s `/state/stream` WebSocket, polls the firmware's port-80 endpoints for camera/thermal/galvo images and rich status, and detects build start/end from the firmware heartbeats (500 ms cadence).
 - **Postgres** — docker container `agentic-sls-postgres` (`pgvector/pgvector:pg16`, defined in `services/postgres/compose.yml`), datadir bind-mounted at `services/postgres/data/` (relocated from `data/postgres` 2026-07-15; each service folder owns its state) (co-located with the repo, trivially backed up, safe from `docker compose down -v`). A pgAdmin UI (`services/pgadmin/`) sits alongside on `:5050`. Chosen over Timescale/Influx/ClickHouse because MK1 scale (<1M rows/day) doesn't need them, pgvector covers future embeddings in the same DB, and LLMs speak SQL. Timescale remains a nondestructive `CREATE EXTENSION` away if ever needed.
 - **Frames** — camera/thermal/galvo images land in `data/frames/<build_id>/` with metadata rows in the `frames` table.
 
