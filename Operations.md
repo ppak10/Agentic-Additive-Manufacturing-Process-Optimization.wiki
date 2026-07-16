@@ -14,7 +14,7 @@ Two systemd **user** units (`deploy/systemd/`, installed via `deploy/systemd/ins
 
 Units run tsx **without watch** — editing `server/src` or `harness/` does NOT hot-reload. A deploy is an explicit `systemctl --user restart agentic-<name>` at a safe moment.
 
-Docker compose is the backbone for **infrastructure** services, one folder per service under `services/` (postgres, pgadmin on `:5050`, web on `:5173`), included by the root `docker-compose.yml`. The root file pins the compose project `name:` — changing it makes compose recreate the live postgres container. Host-coupled processes (recorder/broker/web, harness CLIs) deliberately stay systemd; future compose citizens: vLLM for the fine-tuned model, embedding services. The gradual migration direction (agreed 2026-07-15): infra → compose first, harnesses last.
+Docker compose is the backbone for **infrastructure** services, one folder per service under `services/` (postgres, pgadmin on `:5050`, web on `:5173`), included by the root `docker-compose.yml`. The root file pins the compose project `name:` — changing it makes compose recreate the live postgres container. Host-coupled processes (recorder/broker, harness CLIs) stay systemd for now — web crossed over 2026-07-16, recorder is next; future compose citizens: vLLM for the fine-tuned model, embedding services. The gradual migration direction (agreed 2026-07-15): infra → compose first, harnesses last.
 
 **Never restart the recorder while a print is being recorded.** Check `/api/health/recording` first; for a graceful maintenance window use `POST /api/admin/stop-after-build`. Logs: `journalctl --user -u agentic-recorder -f`.
 
