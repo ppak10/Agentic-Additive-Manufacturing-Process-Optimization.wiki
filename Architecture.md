@@ -129,10 +129,9 @@ PrintSessions from the printer.
 
 ## Deployment
 
-Systemd user units (`deploy/systemd/`, linger enabled): `agentic-recorder`
-(:3000), `agentic-broker` (:3100); the dashboard (:5173) runs in docker
-compose (`services/web/`, since 2026-07-16). Units run tsx WITHOUT watch — deploys are explicit restarts at
-safe moments; `POST /api/admin/stop-after-build` provides graceful
+Docker compose runs everything (since 2026-07-16, one folder per service
+under `services/`): postgres, pgadmin, web, broker (harness CLIs pinned
+in-image), recorder. Recorder/broker run tsx WITHOUT watch — deploys are explicit `docker compose restart` at safe moments; `POST /api/admin/stop-after-build` provides graceful
 maintenance windows. Recorder lifecycle self-heals: startup orphan
 reconciliation, spool recovery, unreachable-printer finalization.
 
