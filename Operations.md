@@ -49,6 +49,7 @@ See [[Inova API Plugin]] for the build.sh → install.sh → reboot loop. Destru
 
 - **Old-era telemetry** (pre-2026-07-13-restore) lives only in `data/exports/telemetry/*.parquet` — summarize from parquet, never `--source postgres` for big builds.
 - **Profile names can lie** (a "20mJ/mm" profile containing 15) — read the JSON field.
+- **Dependency isolation (2026-07-16)**: no root node_modules or npm workspaces — each node service has its own package.json + lockfile, deps baked into its image via `npm ci`, surfaced over the repo bind through an anonymous volume. Dep bumps: `docker compose build <svc> && docker compose up -d -V <svc>` (recorder: safe moments only). Root `package.json` is a scripts-only stub; `npm run typecheck` sweeps all four services — its FIRST full run caught three latent bugs, including the run.ts model-overwrite behind opencode's null model rows.
 - **Repo unit files vs installed copies drift**: `deploy/systemd/*.service` is the source; systemd runs the COPY in `~/.config/systemd/user/` — re-copy + daemon-reload on every unit edit (bit us 2026-07-16; compose services don't have this failure mode).
 - **opencode quirks**: project root = git toplevel (hence the root `.opencode/` shim, the one plugin file left at repo root) and it MUST get an explicit `--model` — the free zen default (`big-pickle`) errors upstream as of 2026-07-16 and no paid provider is connected.
 - **Sandboxed shells can't see listening ports** — `ss`/`curl` under the sandbox falsely report healthy services as down; verify health with an unsandboxed curl.
