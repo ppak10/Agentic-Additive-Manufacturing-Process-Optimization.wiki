@@ -129,9 +129,9 @@ PrintSessions from the printer.
 
 ## Deployment
 
-Three systemd user units (`deploy/systemd/`, linger enabled):
-`agentic-recorder` (:3000), `agentic-broker` (:3100), `agentic-web`
-(:5173). Units run tsx WITHOUT watch — deploys are explicit restarts at
+Systemd user units (`deploy/systemd/`, linger enabled): `agentic-recorder`
+(:3000), `agentic-broker` (:3100); the dashboard (:5173) runs in docker
+compose (`services/web/`, since 2026-07-16). Units run tsx WITHOUT watch — deploys are explicit restarts at
 safe moments; `POST /api/admin/stop-after-build` provides graceful
 maintenance windows. Recorder lifecycle self-heals: startup orphan
 reconciliation, spool recovery, unreachable-printer finalization.

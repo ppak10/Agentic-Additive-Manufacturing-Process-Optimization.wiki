@@ -47,7 +47,7 @@ Harness quirks worth knowing:
 
 - `harness/run.ts` — uniform headless driver: `npx tsx harness/run.ts <harness> --prompt '…'`.
 - `harness/server.ts` — chat broker on `:3100`: SSE turns, session resume, preset selection.
-- `web/` (`:5173`) — Builds registry pages, Agents session browser, right-docked chat panel.
+- `services/web/` (`:5173`, docker compose) — Builds registry pages, Agents session browser, right-docked chat panel.
 
 ## Everything is recorded
 
