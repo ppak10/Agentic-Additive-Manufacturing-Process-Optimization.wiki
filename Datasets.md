@@ -2,7 +2,7 @@
 
 The publication layer: five HuggingFace dataset repos, all git submodules under `datasets/` in the main repo. They are **downstream** of Postgres (or their own lab/firmware sources) — never the agent's query surface.
 
-> ⚠️ Direction agreed 2026-07-15: the `data/exports/` staging layer is being retired in favor of writing generated data directly into each dataset's `source/` tree — see [[Source Based Dataset Layout]]. Effective from build 47; everything below describes the current (pre-migration) contract.
+> ✅ Migration executed 2026-07-16 (see [[Source Based Dataset Layout]]): exporters and ETLs are re-pointed — `sls-export` → Telemetry `source/`, linkage CSV → Database `source/`, conversations written in place. `data/exports/` survives only as a fallback copy until the frames backfill completes.
 
 | Dataset | Contents |
 |---|---|

@@ -41,11 +41,11 @@ At build-open, `builds.params` stores the **full** raw firmware status payloads 
 
 ## Registry linkage
 
-The recorder mints integer `build_id`s; the firmware mints PrintSession UUIDs. `sls-match-build-sessions` maps them by timestamp-interval alignment with hand review in `data/exports/build_to_inova_session.csv` (46/46 mapped). One firmware PrintSession can span multiple recorder builds (restarts/false starts). Live stamping of the session UUID at print start is the one remaining gap — until the plugin exposes it, each new build needs a matcher propose/review pass.
+The recorder mints integer `build_id`s; the firmware mints PrintSession UUIDs. `sls-match-build-sessions` maps them by timestamp-interval alignment with hand review in `Agentic-SLS-Database/source/build_to_inova_session.csv` (moved 2026-07-16 — lives beside the PrintSessions it annotates) (46/46 mapped). One firmware PrintSession can span multiple recorder builds (restarts/false starts). Live stamping of the session UUID at print start is the one remaining gap — until the plugin exposes it, each new build needs a matcher propose/review pass.
 
 ## History note
 
-The pre-2026-07-13 era was restored and renumbered into a single 46-build history, but **old-era raw telemetry lives only in `data/exports/telemetry/*.parquet`**, not Postgres. Summarize big old builds from parquet, never `--source postgres`.
+The pre-2026-07-13 era was restored and renumbered into a single 46-build history, but **old-era raw telemetry lives only in `Agentic-SLS-Telemetry/source/telemetry/*.parquet`** (pushed to HF), not Postgres. Summarize big old builds from parquet, never `--source postgres`.
 
 ---
 

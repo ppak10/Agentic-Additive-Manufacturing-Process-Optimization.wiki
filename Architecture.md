@@ -54,8 +54,8 @@ data. Status: **phases 1–3 deployed and verified (2026-07-13)**; phase 4
 
 History note: the pre-2026-07-13 era was restored and renumbered into a
 single 46-build history; **old-era raw telemetry lives only in
-`data/exports/telemetry/*.parquet`**, not Postgres — summarize from
-parquet.
+`Agentic-SLS-Telemetry/source/telemetry/*.parquet`**, not Postgres —
+summarize from parquet.
 
 ## B. Agent plane — deployed
 
@@ -117,7 +117,7 @@ The recorder mints integer `build_id`s; the firmware mints PrintSession
 UUIDs (carrying `JobId`/`ProfileId`); the lab keys specimens by batch with
 job/profile FKs. Bridge: `builds.inova_session_id`, mapped 46/46 via
 `sls-match-build-sessions` (timestamp-interval matching, hand-review
-in `data/exports/build_to_inova_session.csv`, `--apply` to Postgres).
+in `Agentic-SLS-Database/source/build_to_inova_session.csv`, `--apply` to Postgres).
 Facts learned: one firmware session can span multiple recorder builds
 (restarts/false starts); exact start/end alignment beats overlap scoring.
 

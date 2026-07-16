@@ -53,8 +53,9 @@ Runs after the spool import completes, per build:
 
 Unchanged: Conversations (already source-based), Postgres (stays the agent
 query surface — it is derived state, not publication), sidecar CSVs
-(`build_to_inova_session.csv`, `sensors.csv` stay in the MAIN repo —
-hand-authored cross-repo linkage, authoritative there).
+re-homed 2026-07-16: `sensors.csv` → Telemetry `source/recorder/`,
+`build_to_inova_session.csv` → Database `source/` (beside the
+PrintSessions it annotates; the matcher already requires that checkout).
 
 ## Corrected facts (measured 2026-07-15)
 
