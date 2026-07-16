@@ -36,10 +36,10 @@ data. Status: **phases 1–3 deployed and verified (2026-07-13)**; phase 4
   Inova Mk1 printer
    └ .NET plugin :5001 ── live ──▶   RECORDING                                export.py
       state / position / plotter       builds ⊕ inova_session_id          ┌──▶ data/exports/ ──▶
-      frames (→ NVMe spool →           telemetry · position_hf · frames   │     Inova-Mk1-Telemetry
+      frames (→ NVMe spool →           telemetry · position_hf · frames   │     Agentic-SLS-Telemetry
       post-print import)               events · plotter_commands          │
                                                                           │   export_conversations.py
-  Firmware storage                   REFERENCE (synced copies)            │    └─▶ Inova-Mk1-Conversations
+  Firmware storage                   REFERENCE (synced copies)            │    └─▶ Agentic-SLS-Conversations
    .s4a jobs · profiles  ── sync ──▶   inova_jobs · inova_print_profiles ─┘         ▲ raw transcripts
    PrintSessions (rsync from           inova_print_sessions ·                       │ written directly
    printer → SLS4All-Backup)           astm_specimens                               │ (source/sessions)

@@ -33,19 +33,19 @@ dataset submodule is absent, delivery fails loudly and the buffer stays put.
 Runs after the spool import completes, per build:
 
 1. **Raw ticks** — spool NDJSON (telemetry, position) gzipped into
-   `Inova-Mk1-Telemetry/source/spool/<build>/`. Replaces the current
+   `Agentic-SLS-Telemetry/source/spool/<build>/`. Replaces the current
    ".imported files accumulate on the NVMe until cleaned manually" TODO —
    delivery IS the cleanup.
 2. **Frames** (settled 2026-07-15 — see "Frames flow" below) — store-mode
    zips of ≤10k frames per chunk into
-   `Inova-Mk1-Telemetry/source/frames/<build>/<kind>/chunk-NNNN.zip`
+   `Agentic-SLS-Telemetry/source/frames/<build>/<kind>/chunk-NNNN.zip`
    (complete native-rate originals) + `data/frames_index/` parquet. The ML
    serving form stays the existing ticks config (which already embeds
    tick-aligned frames). `frames.path` rows updated to
    `chunk-NNNN.zip::<member>`; Replay serves via ranged reads. The live
    buffer is transient, not a permanent home. Tool: `sls-deliver-frames`.
 3. **Recorder metadata** — builds/events export retargeted from
-   `data/exports/` into `Inova-Mk1-Telemetry/source/recorder/`.
+   `data/exports/` into `Agentic-SLS-Telemetry/source/recorder/`.
 4. **Processing** — the dataset repo's own scripts turn `source/` into
    `data/ticks/` parquet etc. (already the existing ETL, re-pointed from
    `data/exports/` to its own `source/`).

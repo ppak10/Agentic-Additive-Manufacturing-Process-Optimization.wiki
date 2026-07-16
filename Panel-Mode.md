@@ -106,7 +106,7 @@ Raw transcripts: each candidate archives as its own dir in the dataset repo,
 `source/sessions/<stamp>-panel<PID>-turn<N>-<harness>/`. The canonical
 transcript is DB-derived (no CLI run of its own).
 
-## Dataset integration (Inova-Mk1-Conversations)
+## Dataset integration (Agentic-SLS-Conversations)
 
 `conversations.jsonl` keeps its one-row-per-conversation schema — panels and
 candidates appear as ordinary rows with two new nullable fields

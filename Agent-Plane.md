@@ -23,7 +23,7 @@ TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 14 tools in two groups; fu
 | `astm_query` | D638 tensile / D790 flex results by batch/profile/material/specimen |
 | `telemetry_summary` | Thermal tracking error, recoat timeline, laser duty for one build |
 | `db_query` | Single read-only SELECT escape hatch |
-| `reference_list/get` | Curated corpus in the `SLS-Knowledge` dataset submodule (`source/`): TDS values, Fuse 1 ↔ Inova translation, profile conventions — the submodule pin records which corpus version agents saw |
+| `reference_list/get` | Curated corpus in the `Agentic-SLS-Knowledge` dataset submodule (`source/`): TDS values, Fuse 1 ↔ Inova translation, profile conventions — the submodule pin records which corpus version agents saw |
 
 Every `*_set` call is logged server-side to `agent_actions` at the MCP choke point — this is how interventions become queryable evidence (and how reflections avoid trusting agent self-reports). It is expected behavior, not something to bypass.
 
@@ -51,7 +51,7 @@ Harness quirks worth knowing:
 
 ## Everything is recorded
 
-Every session/turn lands twice: normalized in Postgres (`agent_conversations` → `agent_sessions` → `agent_messages`; one parser for all four harnesses in `harness/store.ts`) and raw in the Conversations dataset repo (`datasets/Inova-Mk1-Conversations/source/sessions/` — commit it often). Failed runs are data too.
+Every session/turn lands twice: normalized in Postgres (`agent_conversations` → `agent_sessions` → `agent_messages`; one parser for all four harnesses in `harness/store.ts`) and raw in the Conversations dataset repo (`datasets/Agentic-SLS-Conversations/source/sessions/` — commit it often). Failed runs are data too.
 
 Session rows carry (harness, model, role, build). The comparison design: harnesses bundle models, so OpenCode×Claude vs Claude Code×Claude isolates the *harness* variable, and OpenCode×{models} isolates the *model* variable — OpenCode being the strongest local-model harness.
 

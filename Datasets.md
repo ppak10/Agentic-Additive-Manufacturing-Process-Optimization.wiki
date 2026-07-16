@@ -6,17 +6,17 @@ The publication layer: five HuggingFace dataset repos, all git submodules under 
 
 | Dataset | Contents |
 |---|---|
-| `Inova-Mk1-Telemetry` | Raw per-build telemetry parquet (**566 GB**) |
-| `Inova-Mk1-Database` | Firmware jobs, print profiles, PrintSessions |
-| `Inova-Mk1-ASTM` | D638 tensile / D790 flex specimen results (108 SLS specimens, all with job FKs) |
-| `SLS-Knowledge` | SLS knowledge broadly (Inova + general: TDS sheets, machine data) and the agent-facing reference corpus served by `reference_*` (`source/*.md` + `data/knowledge.jsonl`); unlike the big datasets it must ALWAYS be initialized — the MCP tools read it at runtime. Phase-4 playbook will live here. |
-| `Inova-Mk1-Conversations` | Agent transcripts — raw session files are written **directly** into its `source/sessions/` by the harness store (it *is* the archive; commit it often) |
+| `Agentic-SLS-Telemetry` | Raw per-build telemetry parquet (**566 GB**) |
+| `Agentic-SLS-Database` | Firmware jobs, print profiles, PrintSessions |
+| `Agentic-SLS-ASTM` | D638 tensile / D790 flex specimen results (108 SLS specimens, all with job FKs) |
+| `Agentic-SLS-Knowledge` | SLS knowledge broadly (Inova + general: TDS sheets, machine data) and the agent-facing reference corpus served by `reference_*` (`source/*.md` + `data/knowledge.jsonl`); unlike the big datasets it must ALWAYS be initialized — the MCP tools read it at runtime. Phase-4 playbook will live here. |
+| `Agentic-SLS-Conversations` | Agent transcripts — raw session files are written **directly** into its `source/sessions/` by the harness store (it *is* the archive; commit it often) |
 
 ## Submodule guards — important
 
-- The four data-heavy repos have `update = none` in `.gitmodules` so a blanket `--recurse-submodules` skips them (Telemetry alone is 566 GB). **Never remove that guard**; init them explicitly. **SLS-Knowledge is the deliberate exception** — no `update = none`, it must always be initialized because the `reference_*` tools serve from it at runtime.
+- The four data-heavy repos have `update = none` in `.gitmodules` so a blanket `--recurse-submodules` skips them (Telemetry alone is 566 GB). **Never remove that guard**; init them explicitly. **Agentic-SLS-Knowledge is the deliberate exception** — no `update = none`, it must always be initialized because the `reference_*` tools serve from it at runtime.
 - The `git@hf.co:` remotes need the HuggingFace SSH key.
-- Conversations' HF remote slug is `Inova-Mk1-Coversations` (typo) — **intentional and baked in**; redirects work; don't fix it.
+- Conversations' HF remote slug is `Agentic-SLS-Conversations` (typo) — **intentional and baked in**; redirects work; don't fix it.
 
 ## The export contract
 
