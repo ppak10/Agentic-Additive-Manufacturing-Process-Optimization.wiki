@@ -45,13 +45,13 @@ Harness quirks worth knowing:
 
 ## Runner, broker, GUI
 
-- `harness/run.ts` — uniform headless driver: `npx tsx harness/run.ts <harness> --prompt '…'`.
-- `harness/server.ts` — chat broker on `:3100`: SSE turns, session resume, preset selection.
+- `services/harness/run.ts` — uniform headless driver: `npx tsx services/harness/run.ts <harness> --prompt '…'`.
+- `services/harness/server.ts` — chat broker on `:3100`: SSE turns, session resume, preset selection.
 - `services/web/` (`:5173`, docker compose) — Builds registry pages, Agents session browser, right-docked chat panel.
 
 ## Everything is recorded
 
-Every session/turn lands twice: normalized in Postgres (`agent_conversations` → `agent_sessions` → `agent_messages`; one parser for all four harnesses in `harness/store.ts`) and raw in the Conversations dataset repo (`datasets/Agentic-SLS-Conversations/source/sessions/` — commit it often). Failed runs are data too.
+Every session/turn lands twice: normalized in Postgres (`agent_conversations` → `agent_sessions` → `agent_messages`; one parser for all four harnesses in `services/harness/store.ts`) and raw in the Conversations dataset repo (`datasets/Agentic-SLS-Conversations/source/sessions/` — commit it often). Failed runs are data too.
 
 Session rows carry (harness, model, role, build). The comparison design: harnesses bundle models, so OpenCode×Claude vs Claude Code×Claude isolates the *harness* variable, and OpenCode×{models} isolates the *model* variable — OpenCode being the strongest local-model harness.
 

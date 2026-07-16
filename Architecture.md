@@ -67,8 +67,8 @@ summarize from parquet.
    Antigravity ──┘                │ KNOWLEDGE data_* (builds_list,   ├──▶ Postgres (forced
         ▲                         │   build_get, astm_query,         │     read-only pool)
         │ headless                │   telemetry_summary, db_query) · │
-   harness/run.ts (one-shots)     │   reference_* (Knowledge ds)  │
-   harness/server.ts (:3100) ──── │ every *_set call ──▶ agent_actions
+   services/harness/run.ts     │   reference_* (Knowledge ds)  │
+   services/harness/server.ts (:3100) ──── │ every *_set call ──▶ agent_actions
         ▲ SSE turns, resume,      └──────────────────────────────────┘
         │ analyst/operator presets
    GUI (:5173): right-docked chat panel · Builds registry pages · Agents session browser
@@ -77,7 +77,7 @@ summarize from parquet.
 
 - Every session/chat turn is recorded: normalized messages in Postgres
   (`agent_conversations` → `agent_sessions` → `agent_messages`, one
-  parser for all four harnesses in `harness/store.ts`), raw transcripts
+  parser for all four harnesses in `services/harness/store.ts`), raw transcripts
   in the Conversations dataset repo. Failed runs are data too.
 - Presets: **analyst** (default; read-only tools — hard-enforced for
   Claude incl. denying Bash/Edit/Write built-ins; prompt-level for the

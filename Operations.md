@@ -12,7 +12,7 @@ Two systemd **user** units (`deploy/systemd/`, installed via `deploy/systemd/ins
 | `agentic-broker` | :3100 | Harness chat broker (SSE) |
 
 
-Units run tsx **without watch** — editing `server/src` or `harness/` does NOT hot-reload. A deploy is an explicit `systemctl --user restart agentic-<name>` at a safe moment.
+Units run tsx **without watch** — editing `server/src` or `services/harness/` does NOT hot-reload. A deploy is an explicit `systemctl --user restart agentic-<name>` at a safe moment.
 
 Docker compose is the backbone for **infrastructure** services, one folder per service under `services/` (postgres, pgadmin on `:5050`, web on `:5173`), included by the root `docker-compose.yml`. The root file pins the compose project `name:` — changing it makes compose recreate the live postgres container. Host-coupled processes (recorder/broker, harness CLIs) stay systemd for now — web crossed over 2026-07-16, recorder is next; future compose citizens: vLLM for the fine-tuned model, embedding services. The gradual migration direction (agreed 2026-07-15): infra → compose first, harnesses last.
 
@@ -31,7 +31,7 @@ The recorder lifecycle self-heals: startup orphan reconciliation, spool recovery
 
 - Root: `uv run pytest`
 - `plugin/`: `npm test` + `npm run typecheck` + `npx tsx tests/smoke.ts` (needs `DATABASE_URL` exported)
-- Headless agent run: `npx tsx harness/run.ts <harness> --prompt '…'`
+- Headless agent run: `npx tsx services/harness/run.ts <harness> --prompt '…'`
 
 ## Printer-side deploys
 
