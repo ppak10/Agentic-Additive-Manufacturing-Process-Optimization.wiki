@@ -2,9 +2,9 @@
 
 One MCP tool surface, four harnesses, everything recorded. This is the instrument of the thesis: because the tools, database, and printer are identical across harnesses, any difference in behavior is attributable to the harness/model. Design overview: [[Architecture]] §B.
 
-## The MCP server (`plugin/`)
+## The MCP server (`services/plugins/mcp/`)
 
-TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 14 tools in two groups; full ground rules in `plugin/AGENTS.md`.
+TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 14 tools in two groups; full ground rules in `services/plugins/AGENTS.md`.
 
 **Control (live printer, via [[Inova API Plugin]] on :5001):**
 

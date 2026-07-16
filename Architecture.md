@@ -60,7 +60,7 @@ summarize from parquet.
 ## B. Agent plane — deployed
 
 ```
-   HARNESSES (all verified)         MCP SERVER (plugin/, 14 tools)         BACKENDS
+   HARNESSES (all verified)         MCP SERVER (services/plugins/mcp/)         BACKENDS
    Claude Code ──┐                ┌──────────────────────────────────┐
    OpenCode ─────┤ identical      │ CONTROL   printer_status ·       ├──▶ plugin :5001
    Codex ────────┤ tools     ───▶ │   recoater_* · layer_overrides_* │
@@ -72,7 +72,7 @@ summarize from parquet.
         ▲ SSE turns, resume,      └──────────────────────────────────┘
         │ analyst/operator presets
    GUI (:5173): right-docked chat panel · Builds registry pages · Agents session browser
-   INJECTED CONTEXT (not tools): plugin/AGENTS.md ground rules (+ PLAYBOOK.md, phase 4)
+   INJECTED CONTEXT (not tools): services/plugins/AGENTS.md ground rules (+ PLAYBOOK.md, phase 4)
 ```
 
 - Every session/chat turn is recorded: normalized messages in Postgres
