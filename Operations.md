@@ -24,7 +24,7 @@ The recorder lifecycle self-heals: startup orphan reconciliation, spool recovery
 
 1. `uv run sls-export` — refresh `data/exports/`
 2. `uv run sls-summarize-builds` — rebuild `build_summaries`
-3. New PrintSessions? rsync `ppak@inova:/home/ppak/SLS4All/PrintSessions/` into SLS4All-Backup + the Database repo, then `uv run sls-sync-reference`
+3. New PrintSessions? rsync `ppak@inova:/home/ppak/SLS4All/PrintSessions/` into `sls4all/SLS4All-Backup` (submodule since 2026-07-16) + the Database repo, then `uv run sls-sync-reference`
 4. New builds need a `sls-match-build-sessions` propose/review pass (live session stamping not yet built — see [[Architecture]])
 
 ## Tests

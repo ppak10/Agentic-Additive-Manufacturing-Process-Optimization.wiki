@@ -42,7 +42,7 @@ data. Status: **phases 1–3 deployed and verified (2026-07-13)**; phase 4
   Firmware storage                   REFERENCE (synced copies)            │    └─▶ Agentic-SLS-Conversations
    .s4a jobs · profiles  ── sync ──▶   inova_jobs · inova_print_profiles ─┘         ▲ raw transcripts
    PrintSessions (rsync from           inova_print_sessions ·                       │ written directly
-   printer → SLS4All-Backup)           astm_specimens                               │ (source/sessions)
+   printer → sls4all/SLS4All-Backup)           astm_specimens                               │ (source/sessions)
                                        build_registry (view = the linkage)          │
   Lab (TestWorks)                                                                   │
    D638/D790 ── extract+sync ──▶     DERIVED                              agent broker & runner
