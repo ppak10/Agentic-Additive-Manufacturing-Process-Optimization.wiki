@@ -39,6 +39,17 @@ At build-open, `builds.params` stores the **full** raw firmware status payloads 
 - **Derived:** `build_summaries`, `build_registry` (the linkage view)
 - **Agent:** `agent_conversations` → `agent_sessions` → `agent_messages`, `agent_actions`
 
+## Operator feedback (2026-07-16)
+
+Human decisions are telemetry too. Four event kinds in `events` (all flow to the Telemetry dataset via `recorder/events.jsonl`):
+
+- **`operator_action`** — written by `services/recorder/src/recorder/feedback.ts` at the recorder's override-proxy choke point (recoater passes, full-recoat passes, layer overrides, setup overrides, part exclusion). Payload: action, params, print context (z2/phase/progress), the most recent `defect_detection` event within 15 min as the stimulus link, and for exclusions the part's transform+bounds captured at that moment. Agent `*_set` calls are logged separately in `agent_actions` by the MCP server — `source` distinguishes the channels.
+- **`build_layout`** — the full parts array (`/printing/objects`: id, name, mesh hash, 4×4 transform, bounds, exclusion state) once per build and again on every exclusion change, plus the camera/thermal calibration block (SafeWorkingArea, MainBox) so bbox → chamber-px → thermal-cell projection stays reproducible. Coordinates are stored NATIVE, never pre-transformed.
+- **`layer_objects`** — `/plotter/objects` snapshot on version change: which parts are rastered on the current layer and their outlines in the plotter workspace.
+- **`defect_feedback`** — operator verdicts on defect-model alerts from the Mission Control attention bar (POST `/defect/feedback` on the bridge), referencing the original `defect_detection` event id. Three-state per class: `correct` (real detection), `ignored` (seen but deliberately not acted on — records the decision without labeling either way), `incorrect` (clean negative). This is the Inova human-loop label channel the model repo names as the frontier — confirm/reject + the tick-aligned frames around the event ts = a training label.
+
+Association with imagery needs no extra linkage: events carry `ts`, and the ticks parquet embeds tick-aligned chamber/galvo/thermal frames.
+
 ## Registry linkage
 
 The recorder mints integer `build_id`s; the firmware mints PrintSession UUIDs. `sls-match-build-sessions` maps them by timestamp-interval alignment with hand review in `Agentic-SLS-Database/source/build_to_inova_session.csv` (moved 2026-07-16 — lives beside the PrintSessions it annotates) (46/46 mapped). One firmware PrintSession can span multiple recorder builds (restarts/false starts). Live stamping of the session UUID at print start is the one remaining gap — until the plugin exposes it, each new build needs a matcher propose/review pass.

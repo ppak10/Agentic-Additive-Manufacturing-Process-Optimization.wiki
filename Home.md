@@ -14,7 +14,7 @@ A .NET plugin ([[Inova API Plugin]]) inside the printer firmware exposes telemet
 |---|---|
 | [[Architecture]] | The full design doc: data plane / agent plane / learning loop, with diagrams and phase status |
 | [[Data Plane]] | Recorder, NVMe spool → Postgres import, schema surface, build↔session registry linkage |
-| [[Agent Plane]] | MCP tools, the four harnesses, analyst/operator presets, chat broker + GUI, conversation store |
+| [[Agent Plane]] | MCP tools, the four harnesses, chat broker + GUI, conversation store |
 | [[Inova API Plugin]] | The .NET firmware plugin: API surface, runtime override endpoints, build/deploy workflow |
 | [[Hardware Reference]] | Firmware port-80 endpoints, recoater multi-pass semantics, Z-axis conventions |
 | [[Datasets]] | The four HF dataset repos, the `data/exports/` contract, submodule guards |
@@ -27,6 +27,6 @@ A .NET plugin ([[Inova API Plugin]]) inside the printer firmware exposes telemet
 |---|---|---|
 | 1. Linkage | build↔PrintSession registry (46/46 mapped) | ✅ deployed |
 | 2. Knowledge base | reference sync, build summaries | ✅ deployed |
-| 3. Tools & surfaces | 14 MCP tools × 4 harnesses, broker + GUI, conversation store, HF Conversations dataset | ✅ deployed |
+| 3. Tools & surfaces | 21 MCP tools × 4 harnesses, broker + GUI, conversation store, HF Conversations dataset | ✅ deployed |
 | 4. Learning loop | reflector, watchdog, playbook, GP surrogate | ◌ active frontier |
 | 5. Later | pgvector embeddings, vision watchdog | ◌ |

@@ -69,9 +69,9 @@ summarize from parquet.
         │ headless                │   telemetry_summary, db_query) · │
    services/harness/run.ts     │   reference_* (Knowledge ds)  │
    services/harness/server.ts (:3100) ──── │ every *_set call ──▶ agent_actions
-        ▲ SSE turns, resume,      └──────────────────────────────────┘
-        │ analyst/operator presets
-   GUI (:5173): right-docked chat panel · Builds registry pages · Agents session browser
+        ▲ SSE turns, resume       └──────────────────────────────────┘
+        │
+   GUI (:5173): Mission Control PanelConsole · conversation pages (sidebar recents + interactive chat) · Builds registry pages
    INJECTED CONTEXT (not tools): services/plugins/AGENTS.md ground rules (+ PLAYBOOK.md, phase 4)
 ```
 
@@ -79,10 +79,9 @@ summarize from parquet.
   (`agent_conversations` → `agent_sessions` → `agent_messages`, one
   parser for all four harnesses in `services/harness/store.ts`), raw transcripts
   in the Conversations dataset repo. Failed runs are data too.
-- Presets: **analyst** (default; read-only tools — hard-enforced for
-  Claude incl. denying Bash/Edit/Write built-ins; prompt-level for the
-  others, whose permission flags are all-or-nothing) vs **operator**
-  (full control; GUI confirm gate; intended for zero-shot benchmarks).
+- Presets removed 2026-07-18 (was analyst/operator): every chat gets the
+  full MCP tool surface — knowledge tools are read-only by construction,
+  `*_set` calls are logged to `agent_actions`.
 - Thesis instrumentation: session rows carry (harness, model, role,
   build); OpenCode×Claude vs Claude Code×Claude isolates the harness
   variable, OpenCode×{models} isolates the model variable.

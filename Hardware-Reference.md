@@ -46,5 +46,6 @@ This is why the MCP surface has **two distinct mechanisms**: `recoater_passes_*`
 ## Trust the data, not the labels
 
 - **Profile names can lie** — a "20mJ/mm" profile has been observed to contain 15. Always read the JSON field, never the name.
+- **Profile thickness fields are micrometers**, not mm: `layerThickness` 100, `bedPreparationThickness` 13000, `printCapThickness` 5000 (live-data confirmed 2026-07-18; the GUI mislabeled them mm for weeks and could never edit them).
 - One firmware PrintSession can span multiple recorder builds (restarts/false starts) — the registry maps them via `builds.inova_session_id`.
 - Overrides land on the **next layer** — verify there, not on the current one. Layer time ≫ agent latency, which is exactly why agentic control fits AM's timescale.

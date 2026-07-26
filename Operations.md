@@ -4,19 +4,24 @@ Deployment model, runbook sequences, and the gotchas that were learned the hard 
 
 ## Services
 
-Systemd is fully retired (2026-07-16) — all five services run in docker
+Systemd is fully retired (2026-07-16) — all six services run in docker
 compose, one folder per service under `services/`: postgres, pgadmin
 (:5050), web (:5173, vite dev, hot-reloads), broker (:3100,
 `services/harness/` — harness CLIs pinned in-image: claude-code 2.1.187,
 codex 0.144.1, opencode 1.15.12, agy 1.1.1 bind-mounted; auth =
 bind-mounted host home dirs), recorder (:3000, `services/recorder/` —
 `restart: on-failure` preserves stop-after-build semantics; never
-recreate while recording). The GUI Services page carries a Harness Auth
-card (versions, last-session outcomes, guided login commands).
+recreate while recording), defect (:3200, `services/defect/` — notify-only
+bridge to the v05 defect model server on the MAIL-10 workstation; safe to
+restart anytime, losing MAIL-10 never affects recording). The GUI Services
+page carries a Harness Auth card (versions, last-session outcomes, guided
+login commands).
 
 Recorder/broker run tsx **without watch** — `services/recorder/src` and `services/harness/` edits do NOT hot-reload. A deploy is an explicit `docker compose restart <recorder|broker>` at a safe moment.
 
-Docker compose is the backbone for **infrastructure** services, one folder per service under `services/` (postgres, pgadmin on `:5050`, web on `:5173`), included by the root `docker-compose.yml`. The root file pins the compose project `name:` — changing it makes compose recreate the live postgres container. Host-coupled processes (recorder/broker, harness CLIs) stay systemd for now — web crossed over 2026-07-16, recorder is next; future compose citizens: vLLM for the fine-tuned model, embedding services. The gradual migration direction (agreed 2026-07-15): infra → compose first, harnesses last.
+Service folders are included by the root `docker-compose.yml`. The root file pins the compose project `name:` — changing it makes compose recreate the live postgres container. Future compose citizens: vLLM for the fine-tuned model, embedding services. (Migration history: infra → compose first (2026-07-15), web 2026-07-16, then recorder/broker same day — systemd retired.)
+
+The defect model itself runs REMOTELY on MAIL-10 (`ssh 10`): `runs/v05/serve.py` on `:8100`, GPU-backed, started via `runs/v05/deploy.sh` — **prefix linuxbrew on PATH** (`export PATH=/home/linuxbrew/.linuxbrew/bin:$PATH`); non-interactive SSH doesn't get it and `nohup uv` fails otherwise. Health: `curl http://128.2.112.20:8100/health`. The bridge POSTs per-layer frames to `/infer` and records verdicts as `events` rows (`kind='defect_detection'`); results are advisory (notify-only) and surface in the Mission Control attention bar.
 
 **Never restart the recorder while a print is being recorded.** Check `/api/health/recording` first; for a graceful maintenance window use `POST /api/admin/stop-after-build`. Logs: `docker logs -f agentic-sls-recorder`.
 

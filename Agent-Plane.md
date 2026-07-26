@@ -4,16 +4,21 @@ One MCP tool surface, four harnesses, everything recorded. This is the instrumen
 
 ## The MCP server (`services/plugins/mcp/`)
 
-TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 14 tools in two groups; full ground rules in `services/plugins/AGENTS.md`.
+TypeScript MCP server, npm `@ppak10/agentic-sls-mcp`. 21 tools in two groups; full ground rules in `services/plugins/AGENTS.md`.
 
 **Control (live printer, via [[Inova API Plugin]] on :5001):**
 
 | Tool | Effect |
 |---|---|
-| `printer_status` | Read-only: layer progress, temperatures, power, positions, override state |
+| `printer_status` | Read-only: is_printing + job/phase/progress + recording build id (via the recorder), layer progress, temperatures, power, positions, override state |
 | `recoater_passes_get/set` | Staged powder delivery within one layer (see [[Hardware Reference]] — *not* N full recoats) |
 | `recoater_full_passes_get/set` | Expand each layer into N full recoat cycles (optionally dry) |
 | `layer_overrides_get/set` | Runtime knob registry: recoater speeds, shake, powder dosing, Z clearance, delays |
+| `job_list` / `job_get` | Stored jobs (queued layouts, not print history): metadata, print profile, nesting instances; works while idle |
+| `job_set` | Rename a stored job / change its print profile — metadata-only, inert; refuses `[TEMPLATE]` jobs |
+| `job_create_from_template` | Clone an operator-blessed `[TEMPLATE]` job with a different print profile (2026-07-18); the clone is never started by the agent |
+| `profile_list` / `profile_get` | Live print profiles; `merged=true` returns effective values (profile names lie — read fields) |
+| `profile_set` | Upsert a profile (create from base / partial update); bounds enforced in schema + plugin (the firmware model has NO validation of its own); system Default refused |
 
 **Knowledge (recorder Postgres, forced read-only pool):**
 
@@ -35,19 +40,34 @@ Harness quirks worth knowing:
 
 - `codex exec` needs `--dangerously-bypass-approvals-and-sandbox` for MCP (openai/codex#16685).
 - `agy` reads MCP config **only** from `~/.gemini/config/mcp_config.json`.
-- Claude's built-in Bash/Edit/Write aren't restricted by `--allowedTools` — the analyst preset denies them explicitly.
+- Claude's built-in Bash/Edit/Write aren't restricted by `--allowedTools` (worth remembering if tool gating ever returns).
 - Evaluate **how** a harness answered, not just the answer — agy once improvised its own MCP client script and still got the right number.
 
-## Presets
+## Presets — removed
 
-- **analyst** (default) — read-only tools. Hard-enforced for Claude (including denying built-ins); prompt-level for the others, whose permission flags are all-or-nothing.
-- **operator** — full control, behind a GUI confirm gate. Intended for zero-shot benchmark runs.
+The analyst/operator preset split was removed 2026-07-18: every chat gets
+the full MCP tool surface (knowledge tools are read-only by construction;
+`*_set` calls are logged to `agent_actions`). Reintroduce deliberately if
+tool gating is ever needed again.
 
 ## Runner, broker, GUI
 
 - `services/harness/run.ts` — uniform headless driver: `npx tsx services/harness/run.ts <harness> --prompt '…'`.
-- `services/harness/server.ts` — chat broker on `:3100`: SSE turns, session resume, preset selection.
-- `services/web/` (`:5173`, docker compose) — Builds registry pages, Agents session browser, right-docked chat panel.
+- `services/harness/server.ts` — chat broker on `:3100`: SSE turns, session resume. Interactive chats are keyed by **conversation id** (`POST /agent/conversations/:id/messages`) — the broker rehydrates its in-memory chat from the conversation row after a restart (harness, `cli_session_id`, turn counter), so GUI conversations survive broker cycles.
+- `services/web/` (`:5173`, docker compose) — Builds registry pages, conversation pages (chat-style transcript rendering: markdown assistant turns, collapsed tool rows, right-aligned user bubbles; sidebar recents + interactive chat, `/conversations/new` draft creates nothing until first send), Mission Control PanelConsole. (The right-docked chat panel and the Agents session-browser page are both gone — 2026-07-16 / 2026-07-18.)
+- `agent_conversations.debug` — dev/test flag, settable at creation or via the header badge / `PATCH /agent/conversations/:id` (cascades to panel candidates). Debug conversations are excluded from the Conversations dataset export; **everything created before 2026-07-18 is flagged debug** (tooling-era test data).
+
+## The profile-experiment workflow (2026-07-18)
+
+The conversation-driven loop for testing a new print profile: research prior
+builds (`astm_query` / `build_get` / `telemetry_summary`) → read effective
+values from a live profile (`profile_get merged=true`) → create a tuned
+variant (`profile_set`, bounds-enforced) → stage it on an operator-blessed
+`[TEMPLATE]` job (`job_create_from_template`) → the inert job appears in the
+GUI Jobs page (3D preview works while idle) → the **operator** reviews and
+starts the print. Agents never start prints, never modify templates, never
+touch the system Default profile, and every mutation lands in
+`agent_actions`.
 
 ## Everything is recorded
 

@@ -33,6 +33,12 @@ The mid-print control endpoints the MCP control tools sit on:
 
 Substitution notes: `PluginReplacements` subclassing works (`LoggingCodePlotter`, `FullRecoatLayerClient` active); `LoggingMovementClient` stays **disabled** — it hung boot with a suspected DI cycle. Watch the first boot after enabling any new replacement.
 
+## Jobs & profiles CRUD (deployed 2026-07-18)
+
+- `/jobs/*` — list/get/patch/delete stored `.s4a` jobs, `/jobs/{id}/instances` (persisted nesting) + `/jobs/{id}/meshes/{hash}`, and `POST /jobs/{id}/clone` (firmware `IJobStorage.CloneJob`; pass `suggestedId` since `IPrintJob` has no Id; optional `printProfileId` re-point). **CloneJob quirk:** the returned object keeps the raw requested name while the filename is sanitized (`/` → `_`) — re-fetch via `TryGetJob` before any follow-up `UpsertJob` or it throws FileNotFound.
+- `/profiles/*` — list (with `createdAt` + `modifiedAt` — file mtime of `~/SLS4All/PrintProfiles/<name>.<guid>.json`; the storage interface has no timestamps), get (`?merged=true` = effective values), create (stamps `CreatedAt`), PUT partial update, delete. **Bounds validation lives here** (`_bounds` table) because the firmware `PrintProfile` model has none of its own (0/97 properties) — temps cap 200 °C; thickness fields are **micrometers** (layer 100, bedPrep 13000). A raw profile JSON carries a ~250 KB `stats` blob.
+- Both surfaces are mechanically generic; policy (`[TEMPLATE]` job convention, system-Default-profile protection) is enforced in the MCP layer — see [[Agent Plane]].
+
 ## Dev → printer loop
 
 Edit `.cs` → `./build.sh` (stages DLL in `dist/`) → commit → on the printer `git pull && ./install.sh` → restart firmware (`sudo reboot`; the user runs install and restart — the agent recommends and verifies). Post-deploy checks: boot log line `FullRecoatLayerClient installed as ILayerClient`; `replacementActive: true`; with powder repeats, watch Z1 telemetry for the extra ~105 µm feed steps.

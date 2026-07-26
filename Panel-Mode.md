@@ -5,6 +5,31 @@ parallel on the same prompt, present anonymized candidate responses, let the
 user select one; the selection is both the conversation's next step and a
 preference label for the thesis.
 
+## Status
+
+**v1 implemented 2026-07-16** (`services/harness/panel.ts` + GUI
+`PanelConsole` in Mission Control). Deltas from the spec below, all
+user-decided:
+
+- `agent_selections.outcome` gains **`user_authored`** (+ `user_text`): the
+  operator typed their own response instead of picking a candidate — all
+  four rejected AND the gold answer supplied, the strongest label.
+- `agent_selections.stimulus_event_id` links a turn to the `events` row it
+  responded to (defect alerts).
+- **`conversation_builds`** (one-to-many): conversations are independent of
+  builds and span them; build references are tracked per-turn in
+  `agent_messages.meta` and annotated in the transcript on build change.
+- **Event auto-trigger**: a broker watcher polls alerting
+  `defect_detection` events and fans them out to the long-running
+  *console panel* (auto-created; `context.console=true`) as DATA turns.
+  Newest alert supersedes older ones while a turn is busy/pending — no
+  queue. Historical events are never replayed on boot.
+- GUI: the right-docked sidebar chat is removed; Mission Control's
+  PanelConsole is the single agent surface. Sonar ping + browser
+  notification when candidates await selection or a defect alert fires.
+- Candidate one-shots get a 240 s kill timeout so one hung CLI can't wedge
+  the turn.
+
 ## Why
 
 The between-build comparison (swap harness per build) yields unpaired
@@ -28,9 +53,10 @@ instead of an anecdote. Complements the objective metrics already recorded
 2. **Selection = exactly one response.** Only the chosen response enters the
    canonical transcript; the others are archived as candidates. If two
    harnesses give equivalent answers the user still picks one. No parallel
-   execution ever: panel mode is **analyst-preset, propose-only** — if the
-   selected response recommends a printer action, execution happens
-   separately through the single-harness operator flow (or manually).
+   execution ever: panel mode is **propose-only** (enforced by the advisor
+   prompt) — if the selected response recommends a printer action,
+   execution happens separately through a single-harness chat (or
+   manually).
 3. **Blinded selection.** Candidates render as anonymized panes (A/B/C/D),
    shuffled server-side each turn; the harness identity is revealed only
    after the selection is persisted. The shown order is recorded so position
@@ -98,7 +124,7 @@ Row roles:
 | Row | Table | Notes |
 |---|---|---|
 | Panel (canonical) | `agent_conversations`, `role='panel'`, `harness='panel'` | its `agent_messages` = user turns + **selected** answers only; provenance lives in `agent_selections`, not duplicated in messages |
-| Candidate | `agent_conversations`, `role='panel:candidate'`, `parent_id`→panel, `parent_turn`=N | one turn; harness/model/preset as today; full normalized messages incl. tool calls |
+| Candidate | `agent_conversations`, `role='panel:candidate'`, `parent_id`→panel, `parent_turn`=N | one turn; harness/model as today; full normalized messages incl. tool calls |
 | Candidate stats | `agent_sessions` (`role='panel:candidate'`) | tokens, tool calls, latency, exit code — unchanged columns |
 | Selection | `agent_selections` | Bradley-Terry fits directly from this table |
 
@@ -135,9 +161,11 @@ Must land before arena data collection:
 
 - `spawn` error handlers + per-turn timeouts in the broker (one hung CLI
   must show a timeout card, not brick the panel).
-- Permission-envelope fix or at minimum an enforcement-level column —
-  analyst is hard-enforced only for Claude today; selections must not
-  measure who had the longer leash.
+- Permission envelope: presets were removed 2026-07-18 — all harnesses now
+  get the same full MCP tool surface, though built-in-tool leash still
+  differs per CLI (codex/agy run with bypass flags; Claude's built-ins sit
+  behind headless permission prompts). Selections must not measure who had
+  the longer leash.
 - Model capture for opencode/agy (currently NULL unless `--model` passed).
 
 Strongly recommended: server-side logging of ALL MCP tool calls in the
